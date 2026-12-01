@@ -19,11 +19,12 @@ $pageTitle ??= 'CMS';
 $_cmsUser   = currentCMSUser();
 $_modules   = getActiveModules();
 $_navItems  = [
-    ['url' => SITE_URL . '/admin/',          'label' => '&#128200; Dashboard', 'key' => 'index'],
-    ['url' => SITE_URL . '/admin/users.php', 'label' => '&#128100; Users',     'key' => 'users'],
-    ['url' => SITE_URL . '/admin/roles.php', 'label' => '&#127959; Roles',     'key' => 'roles'],
-    ['url' => SITE_URL . '/admin/pages.php', 'label' => '&#128196; Pages',     'key' => 'pages'],
-    ['url' => SITE_URL . '/admin/settings.php','label'=> '&#9881; Settings',   'key' => 'settings'],
+    ['url' => SITE_URL . '/admin/',            'label' => '&#128200; Dashboard', 'key' => 'index'],
+    ['url' => SITE_URL . '/admin/users.php',   'label' => '&#128100; Users',     'key' => 'users'],
+    ['url' => SITE_URL . '/admin/roles.php',   'label' => '&#127959; Roles',     'key' => 'roles'],
+    ['url' => SITE_URL . '/admin/pages.php',   'label' => '&#128196; Pages',     'key' => 'pages'],
+    ['url' => SITE_URL . '/admin/modules.php', 'label' => '&#128230; Modules',   'key' => 'modules'],
+    ['url' => SITE_URL . '/admin/settings.php','label'=> '&#9881; Settings',     'key' => 'settings'],
 ];
 
 $_currentScript = basename($_SERVER['SCRIPT_NAME'], '.php');

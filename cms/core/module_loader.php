@@ -3,8 +3,7 @@
  * cms/core/module_loader.php
  *
  * Scans the CMS directory for installed modules.
- * A module is detected by the presence of its subdirectory inside CMS_ROOT.
- * Each module may optionally include a module.php that returns metadata.
+ * A module is any subdirectory of CMS_ROOT containing a module.php manifest.
  *
  * @author  M. Terra Ellis
  * @link    https://terra.me.uk
@@ -29,14 +28,15 @@ function getActiveModules(): array
         return $cached;
     }
 
-    $knownModules = ['blog', 'forum', 'store'];
-    $active       = [];
+    $active = [];
 
-    foreach ($knownModules as $mod) {
-        $dir = CMS_ROOT . '/' . $mod;
-        if (!is_dir($dir)) {
-            continue;
-        }
+    // Any subdirectory of CMS_ROOT with a module.php manifest is treated as a module
+    $manifestFiles = glob(CMS_ROOT . '/*/module.php') ?: [];
+    sort($manifestFiles);
+
+    foreach ($manifestFiles as $moduleFile) {
+        $dir = dirname($moduleFile);
+        $mod = basename($dir);
 
         $meta = [
             'key'        => $mod,
@@ -48,15 +48,12 @@ function getActiveModules(): array
             'description'=> '',
         ];
 
-        $moduleFile = $dir . '/module.php';
-        if (file_exists($moduleFile)) {
-            $loaded = require $moduleFile;
-            if (is_array($loaded)) {
-                $meta = array_merge($meta, $loaded);
-                // Always enforce correct path/key
-                $meta['key']  = $mod;
-                $meta['path'] = $dir;
-            }
+        $loaded = require $moduleFile;
+        if (is_array($loaded)) {
+            $meta = array_merge($meta, $loaded);
+            // Always enforce correct path/key
+            $meta['key']  = $mod;
+            $meta['path'] = $dir;
         }
 
         $active[] = $meta;
@@ -75,9 +72,13 @@ function getActiveModules(): array
 function defaultModuleIcon(string $moduleKey): string
 {
     return match ($moduleKey) {
-        'blog'  => '&#128221;',
-        'forum' => '&#128172;',
-        'store' => '&#128722;',
-        default => '&#128196;',
+        'blog'      => '&#128221;',
+        'calendar'  => '&#128197;',
+        'crm'       => '&#128202;',
+        'dlm'       => '&#128190;',
+        'downloads' => '&#128190;',
+        'forum'     => '&#128172;',
+        'store'     => '&#128722;',
+        default     => '&#128196;',
     };
 }

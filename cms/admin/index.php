@@ -69,7 +69,7 @@ require_once CMS_ROOT . '/templates/admin_header.php';
 <?php else: ?>
 <section class="section">
     <h2>No Modules Installed</h2>
-    <p>Copy a module folder (blog, forum, or store) into <code><?= e(CMS_ROOT) ?></code> to activate it.</p>
+    <p>Copy a module folder (blog, calendar, crm, downloads, forum or store) into <code><?= e(CMS_ROOT) ?></code> to activate it.</p>
 </section>
 <?php endif; ?>
 

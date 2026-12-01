@@ -45,7 +45,7 @@ require_once CMS_ROOT . '/templates/admin_header.php';
             <h2>No Modules Installed</h2>
             <p>
                 Copy a module folder into <code><?= e(CMS_ROOT) ?></code> to activate it.<br>
-                Supported modules: <strong>blog</strong>, <strong>forum</strong>, <strong>store</strong>.
+                Supported modules: <strong>blog</strong>, <strong>calendar</strong>, <strong>crm</strong>, <strong>downloads</strong>, <strong>forum</strong>, <strong>store</strong>.
             </p>
         </div>
     </div>

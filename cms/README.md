@@ -1,8 +1,8 @@
 # CMS
 
 A modular, portable PHP Content Management System that works in any directory
-and automatically integrates with **blog**, **forum**, and **store** modules
-placed inside its own folder.
+and automatically integrates with **blog**, **calendar**, **crm**, **downloads**,
+**forum**, and **store** modules placed inside its own folder.
 
 ---
 
@@ -38,12 +38,17 @@ To activate a module, copy its folder **inside** the `cms/` directory:
 
 ```
 cms/
-├── blog/    ← copy blog/ here
-├── forum/   ← copy forum/ here
-└── store/   ← copy store/ here
+├── blog/       ← copy blog/ here
+├── calendar/   ← copy calendar/ here
+├── crm/        ← copy crm/ here
+├── downloads/  ← copy dlm/ here (keeps the downloads/ name)
+├── forum/      ← copy forum/ here
+└── store/      ← copy store/ here
 ```
 
-The CMS auto-detects the module on next page load. No configuration needed.
+The CMS auto-detects any folder containing a `module.php` on next page load and
+lists it in the admin sidebar. No configuration needed. The download manager also
+works if its folder is kept as `dlm/` — its manifest uses the actual folder name.
 
 ---
 
@@ -54,11 +59,13 @@ When a module detects it is inside the CMS (via `../core/database.php`), it:
 | Feature            | Behaviour                                              |
 |--------------------|--------------------------------------------------------|
 | Login page         | Redirects to `/cms/login.php`                         |
-| Logout             | Delegates to `/cms/logout.php`                        |
+| Logout             | Delegates to `/cms/logout.php` with the CSRF token    |
 | Session            | Shared — set once by CMS login                        |
-| Admin auth         | Redirects to CMS login if unauthenticated             |
-| Database           | Module keeps its own SQLite for content tables        |
+| Admin auth         | Redirects to CMS login if unauthenticated; requires an `editor` or `admin` role |
+| Database           | Blog/forum/store/CRM keep their own SQLite; calendar and downloads share `cms.sqlite` |
+| Users              | CMS `users` table is the source of truth; blog/forum/CRM mirror accounts into shadow rows for author/assignee joins |
 | User registration  | Forum registration disabled; managed via CMS admin    |
+| Admin panel        | Listed automatically in the CMS sidebar from `module.php`; module admin navs link back to the CMS admin |
 
 ### Session variables set by CMS login
 
@@ -122,8 +129,10 @@ cms/
 
 ## CMS Database
 
-`cms.sqlite` contains the CMS core tables. Module content tables remain
-in their own SQLite files (`blog.sqlite`, `forum.sqlite`, `store.sqlite`).
+`cms.sqlite` contains the CMS core tables. Blog, forum, store and CRM content
+tables remain in their own SQLite files (`blog.sqlite`, `forum.sqlite`,
+`store.sqlite`, `crm.sqlite`). Calendar (`cal_*`) and downloads (`dm_*`) tables
+live inside `cms.sqlite` in CMS mode.
 
 | Table      | Purpose                          |
 |------------|----------------------------------|

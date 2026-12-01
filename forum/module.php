@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * forum/module.php
  *
@@ -19,6 +19,5 @@ return [
         ['label' => 'Categories', 'url' => (defined('SITE_URL') ? SITE_URL : '') . '/forum/admin/categories.php'],
         ['label' => 'Threads',    'url' => (defined('SITE_URL') ? SITE_URL : '') . '/forum/admin/threads.php'],
         ['label' => 'Posts',      'url' => (defined('SITE_URL') ? SITE_URL : '') . '/forum/admin/posts.php'],
-        ['label' => 'Users',      'url' => (defined('SITE_URL') ? SITE_URL : '') . '/forum/admin/users.php'],
     ],
 ];

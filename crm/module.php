@@ -7,19 +7,21 @@
  * @return array Module metadata array.
  */
 
+$base = (defined('SITE_URL') ? SITE_URL : '') . '/crm';
+
 return [
     'name'        => 'CRM',
     'description' => 'Customer Relationship Management — customers, leads, tasks, companies and messages.',
-    'icon'        => '📊',
-    'url'         => '/crm/',
-    'admin_link'  => '/crm/',
+    'icon'        => '&#128202;',
+    'url'         => $base . '/',
+    'admin_link'  => $base . '/',
     'admin_menu'  => [
-        ['label' => '📊 CRM Dashboard',  'url' => '/crm/'],
-        ['label' => '👤 Customers',      'url' => '/crm/customers/'],
-        ['label' => '🏢 Companies',      'url' => '/crm/companies/'],
-        ['label' => '🎯 Leads',          'url' => '/crm/leads/'],
-        ['label' => '✅ Tasks',           'url' => '/crm/tasks/'],
-        ['label' => '💬 Messages',       'url' => '/crm/messages/'],
-        ['label' => '⏳ Activity Log',   'url' => '/crm/activity.php'],
+        ['label' => 'CRM Dashboard',  'url' => $base . '/'],
+        ['label' => 'Customers',      'url' => $base . '/customers/'],
+        ['label' => 'Companies',      'url' => $base . '/companies/'],
+        ['label' => 'Leads',          'url' => $base . '/leads/'],
+        ['label' => 'Tasks',          'url' => $base . '/tasks/'],
+        ['label' => 'Messages',       'url' => $base . '/messages/'],
+        ['label' => 'Activity Log',   'url' => $base . '/activity.php'],
     ],
 ];
