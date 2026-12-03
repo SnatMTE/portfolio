@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * config.php
  *
@@ -147,4 +147,79 @@ function getDB(): PDO
     }
 
     return $pdo;
+}
+
+// ---------------------------------------------------------------------------
+// CMS mode: mirror CMS users into the forum users table
+// ---------------------------------------------------------------------------
+// Thread and post queries JOIN `users` for author details. In CMS mode the
+// real accounts live in the CMS database, so keep shadow rows in sync.
+if (defined('CMS_ROOT')) {
+    if (!defined('CMS_DB_FILE')) {
+        define('CMS_DB_FILE', CMS_ROOT . '/db/cms.sqlite');
+    }
+    require_once CMS_ROOT . '/core/database.php';
+
+    /**
+     * Copies CMS user accounts into the forum users table so author joins resolve.
+     *
+     * @return void
+     */
+    function syncForumUsersFromCms(): void
+    {
+        static $done = false;
+        if ($done) {
+            return;
+        }
+        $done = true;
+
+        try {
+            $cmsUsers = getCMSDB()->query(
+                'SELECT u.id, u.username, u.email, u.created_at, r.name AS role
+                 FROM users u
+                 JOIN roles r ON r.id = u.role_id'
+            )->fetchAll();
+
+            $db     = getDB();
+            $exists = $db->prepare('SELECT id FROM users WHERE id = :id');
+            $update = $db->prepare('UPDATE users SET username = :username, email = :email, role_id = :role_id WHERE id = :id');
+            $insert = $db->prepare(
+                'INSERT INTO users (id, username, email, password_hash, role_id, created_at)
+                 VALUES (:id, :username, :email, :password_hash, :role_id, :created_at)'
+            );
+
+            foreach ($cmsUsers as $u) {
+                // The forum schema only has admin (1) and user (2) roles
+                $roleId = ($u['role'] === 'admin') ? 1 : 2;
+                try {
+                    $exists->execute([':id' => $u['id']]);
+                    if ($exists->fetchColumn() !== false) {
+                        $update->execute([
+                            ':username' => $u['username'],
+                            ':email'    => $u['email'],
+                            ':role_id'  => $roleId,
+                            ':id'       => $u['id'],
+                        ]);
+                    } else {
+                        $insert->execute([
+                            ':id'            => $u['id'],
+                            ':username'      => $u['username'],
+                            ':email'         => $u['email'],
+                            ':password_hash' => '',
+                            ':role_id'       => $roleId,
+                            ':created_at'    => $u['created_at'],
+                        ]);
+                    }
+                } catch (PDOException $e) {
+                    // Username/email clash with a legacy standalone row — leave it alone
+                }
+            }
+        } catch (Throwable $e) {
+            // Mirroring is best-effort; the forum still works without it
+        }
+    }
+
+    // getDB() initialises the forum schema on first call
+    getDB();
+    syncForumUsersFromCms();
 }

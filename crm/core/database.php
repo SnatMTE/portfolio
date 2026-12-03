@@ -45,6 +45,12 @@ function getCRMDB(): PDO
         require_once CRM_ROOT . '/db/schema.php';
         initCRMSchema($pdo);
 
+        // In CMS mode mirror CMS accounts into crm_users so the `users` view
+        // used by CRM joins resolves names and roles from the shared user base.
+        if (defined('CMS_ROOT') && function_exists('getCMSDB')) {
+            syncCrmUsersFromCms($pdo);
+        }
+
         // Seed demo data when the DEMO flag file is present.
         if (file_exists(CRM_ROOT . '/DEMO') && file_exists(CRM_ROOT . '/db/demo_seed.php')) {
             require_once CRM_ROOT . '/db/demo_seed.php';
@@ -55,4 +61,67 @@ function getCRMDB(): PDO
     }
 
     return $pdo;
+}
+
+/**
+ * Mirrors CMS user accounts into crm_users for CMS-integrated mode.
+ *
+ * CRM pages join the `users` view against the CRM database, so shadow rows
+ * with matching IDs keep assignee/creator lookups working with CMS accounts.
+ *
+ * @param PDO $pdo  Active CRM database connection.
+ * @return void
+ */
+function syncCrmUsersFromCms(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+
+    try {
+        $cmsUsers = getCMSDB()->query(
+            'SELECT id, username, email, password_hash, role_id, created_at FROM users'
+        )->fetchAll();
+
+        $exists = $pdo->prepare('SELECT id FROM crm_users WHERE id = :id');
+        $update = $pdo->prepare(
+            'UPDATE crm_users
+             SET username = :username, email = :email, password_hash = :password_hash, role_id = :role_id
+             WHERE id = :id'
+        );
+        $insert = $pdo->prepare(
+            'INSERT INTO crm_users (id, username, email, password_hash, role_id, created_at)
+             VALUES (:id, :username, :email, :password_hash, :role_id, :created_at)'
+        );
+
+        foreach ($cmsUsers as $u) {
+            try {
+                $exists->execute([':id' => $u['id']]);
+                if ($exists->fetchColumn() !== false) {
+                    $update->execute([
+                        ':username'      => $u['username'],
+                        ':email'         => $u['email'],
+                        ':password_hash' => $u['password_hash'],
+                        ':role_id'       => (int) $u['role_id'],
+                        ':id'            => $u['id'],
+                    ]);
+                } else {
+                    $insert->execute([
+                        ':id'            => $u['id'],
+                        ':username'      => $u['username'],
+                        ':email'         => $u['email'],
+                        ':password_hash' => $u['password_hash'],
+                        ':role_id'       => (int) $u['role_id'],
+                        ':created_at'    => $u['created_at'],
+                    ]);
+                }
+            } catch (PDOException $e) {
+                // Username/email clash with a legacy standalone CRM user — leave it alone
+            }
+        }
+    } catch (Throwable $e) {
+        // Mirroring is best-effort; the CRM keeps working without names
+    }
 }

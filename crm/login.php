@@ -15,6 +15,17 @@ if (cmsIsLoggedIn()) {
     exit;
 }
 
+// CMS mode: accounts live in the CMS, so defer to the unified CMS login.
+if (defined('CMS_ROOT')) {
+    $cmsLogin = (defined('CMS_URL') ? CMS_URL : SITE_URL) . '/login.php';
+    $next     = $_GET['next'] ?? '';
+    if ($next !== '' && str_starts_with($next, '/') && !str_starts_with($next, '//')) {
+        $cmsLogin .= '?next=' . urlencode($next);
+    }
+    header('Location: ' . $cmsLogin);
+    exit;
+}
+
 $error  = '';
 $next   = $_GET['next'] ?? '';
 

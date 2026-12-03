@@ -20,9 +20,11 @@ require_once dirname(__DIR__) . '/functions.php';
  * Redirects to login if the visitor is not an authenticated admin.
  * Call this at the top of every admin page.
  *
+ * Named differently from functions.php's requireLogin() to avoid redeclaration.
+ *
  * @return void
  */
-function requireLogin(): void
+function requireAdminLogin(): void
 {
     if (!isLoggedIn()) {
         flashMessage('Please log in to access the admin panel.', 'error');
@@ -51,6 +53,6 @@ function getAdminStats(): array
         'categories' => (int) $db->query("SELECT COUNT(*) FROM categories")->fetchColumn(),
         'threads'    => (int) $db->query("SELECT COUNT(*) FROM threads")->fetchColumn(),
         'posts'      => (int) $db->query("SELECT COUNT(*) FROM posts WHERE is_deleted = 0")->fetchColumn(),
-        'users'      => (int) $db->query("SELECT COUNT(*) FROM users")->fetchColumn(),
+        'users'      => countUsers(),
     ];
 }

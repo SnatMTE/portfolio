@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * functions.php
  *
@@ -781,6 +781,10 @@ function getAllUsers(int $page = 1, int $perPage = 30): array
  */
 function countUsers(): int
 {
+    // In CMS mode the CMS users table is the source of truth
+    if (defined('CMS_ROOT') && function_exists('getCMSDB')) {
+        return (int) getCMSDB()->query("SELECT COUNT(*) FROM users")->fetchColumn();
+    }
     return (int) getDB()->query("SELECT COUNT(*) FROM users")->fetchColumn();
 }
 

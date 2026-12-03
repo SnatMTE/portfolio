@@ -192,6 +192,73 @@ function getDB(): PDO
 // ---------------------------------------------------------------------------
 require_once ROOT_PATH . '/db/schema.php';
 
+// ---------------------------------------------------------------------------
+// CMS mode: mirror CMS users into the blog users table
+// ---------------------------------------------------------------------------
+// Blog post queries join `users` for author names. In CMS mode accounts live in
+// the CMS database, so we keep lightweight shadow rows in sync with it.
+if (defined('CMS_ROOT')) {
+    if (!defined('CMS_DB_FILE')) {
+        define('CMS_DB_FILE', CMS_ROOT . '/db/cms.sqlite');
+    }
+    require_once CMS_ROOT . '/core/database.php';
+
+    /**
+     * Copies CMS user accounts into the blog users table so author joins resolve.
+     *
+     * @return void
+     */
+    function syncBlogUsersFromCms(): void
+    {
+        static $done = false;
+        if ($done) {
+            return;
+        }
+        $done = true;
+
+        try {
+            $cmsUsers = getCMSDB()->query(
+                'SELECT id, username, email, created_at FROM users'
+            )->fetchAll();
+
+            $db     = getDB();
+            $exists = $db->prepare('SELECT id FROM users WHERE id = :id');
+            $update = $db->prepare('UPDATE users SET username = :username, email = :email WHERE id = :id');
+            $insert = $db->prepare(
+                'INSERT INTO users (id, username, password_hash, email, created_at)
+                 VALUES (:id, :username, :password_hash, :email, :created_at)'
+            );
+
+            foreach ($cmsUsers as $u) {
+                try {
+                    $exists->execute([':id' => $u['id']]);
+                    if ($exists->fetchColumn() !== false) {
+                        $update->execute([
+                            ':username' => $u['username'],
+                            ':email'    => $u['email'],
+                            ':id'       => $u['id'],
+                        ]);
+                    } else {
+                        $insert->execute([
+                            ':id'            => $u['id'],
+                            ':username'      => $u['username'],
+                            ':password_hash' => '',
+                            ':email'         => $u['email'],
+                            ':created_at'    => $u['created_at'],
+                        ]);
+                    }
+                } catch (PDOException $e) {
+                    // Username/email clash with a legacy standalone row — leave it alone
+                }
+            }
+        } catch (Throwable $e) {
+            // Mirroring is best-effort; the blog still renders without author names
+        }
+    }
+
+    syncBlogUsersFromCms();
+}
+
 // Seed demo data when requested via ?demo=1 or by creating a local DEMO file.
 if ((isset($_GET['demo']) && $_GET['demo'] === '1') || file_exists(ROOT_PATH . '/DEMO')) {
     if (file_exists(ROOT_PATH . '/db/demo_seed.php')) {

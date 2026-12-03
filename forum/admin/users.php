@@ -15,7 +15,13 @@
  */
 
 require_once __DIR__ . '/auth.php';
-requireLogin();
+requireAdminLogin();
+
+// In CMS mode accounts are managed centrally — send the admin to the CMS users page
+if (defined('CMS_ROOT')) {
+    flashMessage('Forum users are managed in the CMS admin panel.', 'info');
+    redirect((defined('CMS_URL') ? CMS_URL : SITE_URL) . '/admin/users.php');
+}
 
 $db = getDB();
 

@@ -15,7 +15,7 @@
  */
 
 require_once __DIR__ . '/auth.php';
-requireLogin();
+requireAdminLogin();
 
 $db = getDB();
 
