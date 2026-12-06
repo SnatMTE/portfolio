@@ -22,6 +22,11 @@ if (!defined('CMS_ROOT') && file_exists(__DIR__ . '/../core/database.php')) {
     define('CMS_ROOT', dirname(__DIR__));
 }
 
+// core/database.php expects CMS_DB_FILE even when the CMS config was not loaded
+if (defined('CMS_ROOT') && !defined('CMS_DB_FILE')) {
+    define('CMS_DB_FILE', CMS_ROOT . '/db/cms.sqlite');
+}
+
 // ---------------------------------------------------------------------------
 // Site constants
 // ---------------------------------------------------------------------------
