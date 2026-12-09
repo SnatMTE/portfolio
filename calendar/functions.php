@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * calendar/functions.php
  *
@@ -70,10 +70,11 @@ function redirect(string $url): never
  */
 function csrfToken(): string
 {
-    if (empty($_SESSION['cal_csrf'])) {
-        $_SESSION['cal_csrf'] = bin2hex(random_bytes(32));
+    // Shared session key so the token also works with the CMS logout handler
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
-    return $_SESSION['cal_csrf'];
+    return $_SESSION['csrf_token'];
 }
 
 /**
@@ -84,7 +85,7 @@ function csrfToken(): string
  */
 function validateCsrf(string $submitted): bool
 {
-    $token = $_SESSION['cal_csrf'] ?? '';
+    $token = $_SESSION['csrf_token'] ?? '';
     return $token !== '' && hash_equals($token, $submitted);
 }
 
@@ -100,7 +101,8 @@ function validateCsrf(string $submitted): bool
  */
 function flashMessage(string $msg, string $type = 'success'): void
 {
-    $_SESSION['cal_flash'] = ['message' => $msg, 'type' => $type];
+    // Shared session key so flash messages carry across CMS and module pages
+    $_SESSION['flash'] = ['message' => $msg, 'type' => $type];
 }
 
 /**
@@ -110,9 +112,9 @@ function flashMessage(string $msg, string $type = 'success'): void
  */
 function getFlash(): ?array
 {
-    if (!empty($_SESSION['cal_flash'])) {
-        $flash = $_SESSION['cal_flash'];
-        unset($_SESSION['cal_flash']);
+    if (!empty($_SESSION['flash'])) {
+        $flash = $_SESSION['flash'];
+        unset($_SESSION['flash']);
         return $flash;
     }
     return null;
@@ -451,4 +453,23 @@ function isLoggedIn(): bool
         return !empty($_SESSION['user_id']);
     }
     return !empty($_SESSION['admin_id']);
+}
+
+/**
+ * Returns true when the current user may manage calendar events.
+ *
+ * CMS mode follows CMS roles (editors and admins); standalone trusts
+ * the module's own admin session.
+ *
+ * @return bool
+ */
+function canManageEvents(): bool
+{
+    if (!isLoggedIn()) {
+        return false;
+    }
+    if (defined('CMS_ROOT')) {
+        return in_array($_SESSION['role'] ?? '', ['admin', 'editor'], true);
+    }
+    return true;
 }

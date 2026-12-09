@@ -14,7 +14,7 @@ require_once __DIR__ . '/functions.php';
 
 const FILES_PER_PAGE = 12;
 
-$isAdmin    = !empty($_SESSION['admin_id']);
+$isAdmin    = dmIsAdmin();
 $visibility = $isAdmin ? 'all' : 'public';
 
 $search   = trim($_GET['q']        ?? '');

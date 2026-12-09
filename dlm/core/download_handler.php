@@ -34,7 +34,7 @@ function resolveDownload(int $id, string $token = ''): ?array
     }
 
     // Private files: admin session or valid token required
-    if (!empty($_SESSION['admin_id'])) {
+    if (dmIsAdmin()) {
         return $row;
     }
 

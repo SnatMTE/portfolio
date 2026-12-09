@@ -17,10 +17,14 @@
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/core/ics_parser.php';
 
-// Require login to import
-if (!isLoggedIn()) {
-    $loginUrl = defined('CMS_URL') ? CMS_URL . '/login.php' : SITE_URL . '/login.php';
-    redirect($loginUrl);
+// Require editor/admin access to import
+if (!canManageEvents()) {
+    if (!isLoggedIn()) {
+        $loginUrl = defined('CMS_URL') ? CMS_URL . '/login.php' : SITE_URL . '/login.php';
+        redirect($loginUrl);
+    }
+    http_response_code(403);
+    exit('Access denied: editor privileges required.');
 }
 
 $errors   = [];

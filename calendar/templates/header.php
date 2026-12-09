@@ -57,9 +57,11 @@ $fullTitle   = ($pageTitle !== SITE_NAME)
                 <li><a href="<?= SITE_URL ?>/import.php">Import</a></li>
                 <li><a href="<?= SITE_URL ?>/export.php">Export</a></li>
                 <?php if (isLoggedIn()): ?>
-                    <li><a href="<?= SITE_URL ?>/admin/">Admin</a></li>
+                    <?php if (canManageEvents()): ?>
+                        <li><a href="<?= SITE_URL ?>/admin/">Admin</a></li>
+                    <?php endif; ?>
                     <?php if (defined('CMS_URL')): ?>
-                        <li><a href="<?= CMS_URL ?>/logout.php">Log out</a></li>
+                        <li><a href="<?= CMS_URL ?>/logout.php?csrf=<?= urlencode(csrfToken()) ?>">Log out</a></li>
                     <?php else: ?>
                         <li><a href="<?= SITE_URL ?>/logout.php">Log out</a></li>
                     <?php endif; ?>

@@ -61,7 +61,7 @@ $fullTitle   = ($pageTitle !== SITE_NAME)
                         </a>
                     </li>
                 <?php endforeach; ?>
-                <?php if (!empty($_SESSION['admin_id'])): ?>
+                <?php if (dmIsAdmin()): ?>
                     <li><a href="<?= SITE_URL ?>/admin/" class="btn btn--primary btn--sm">Admin</a></li>
                 <?php endif; ?>
             </ul>

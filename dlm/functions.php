@@ -41,6 +41,25 @@ function redirect(string $url): never
 }
 
 /**
+ * Returns true when the current user has admin-level access to the module.
+ *
+ * In CMS mode this mirrors the CMS role (admins and editors); standalone
+ * mode trusts the module's own admin session.
+ *
+ * @return bool
+ */
+function dmIsAdmin(): bool
+{
+    if (empty($_SESSION['admin_id'])) {
+        return false;
+    }
+    if (defined('CMS_ROOT')) {
+        return in_array($_SESSION['role'] ?? '', ['admin', 'editor'], true);
+    }
+    return true;
+}
+
+/**
  * Formats a UTC database date string for human-readable display.
  *
  * @param string $dateString  SQLite datetime string.
@@ -122,7 +141,8 @@ function validateCsrf(string $submitted): bool
  */
 function flashMessage(string $message, string $type = 'success'): void
 {
-    $_SESSION['dm_flash'] = ['message' => $message, 'type' => $type];
+    // Shared session key so flash messages carry across CMS and module pages
+    $_SESSION['flash'] = ['message' => $message, 'type' => $type];
 }
 
 /**
@@ -132,9 +152,9 @@ function flashMessage(string $message, string $type = 'success'): void
  */
 function getFlash(): ?array
 {
-    if (isset($_SESSION['dm_flash'])) {
-        $flash = $_SESSION['dm_flash'];
-        unset($_SESSION['dm_flash']);
+    if (isset($_SESSION['flash'])) {
+        $flash = $_SESSION['flash'];
+        unset($_SESSION['flash']);
         return $flash;
     }
     return null;

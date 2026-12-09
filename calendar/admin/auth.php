@@ -33,6 +33,11 @@ function requireLogin(): void
             redirect(SITE_URL . '/login.php');
         }
     }
+    // CMS roles: plain users only get public features
+    if (defined('CMS_ROOT') && !in_array($_SESSION['role'] ?? '', ['admin', 'editor'], true)) {
+        http_response_code(403);
+        exit('Access denied: editor privileges required.');
+    }
 }
 
 // ---------------------------------------------------------------------------

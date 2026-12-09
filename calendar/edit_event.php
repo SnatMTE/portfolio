@@ -13,10 +13,14 @@
 
 require_once __DIR__ . '/functions.php';
 
-// Require login to edit
-if (!isLoggedIn()) {
+// Require editor/admin access to edit
+if (!canManageEvents()) {
     $loginUrl = defined('CMS_URL') ? CMS_URL . '/login.php' : SITE_URL . '/login.php';
-    redirect($loginUrl . '?redirect=' . urlencode(SITE_URL . '/edit_event.php?id=' . (int) ($_GET['id'] ?? 0)));
+    if (!isLoggedIn()) {
+        redirect($loginUrl . '?next=' . urlencode(SITE_URL . '/edit_event.php?id=' . (int) ($_GET['id'] ?? 0)));
+    }
+    http_response_code(403);
+    exit('Access denied: editor privileges required.');
 }
 
 $id    = isset($_GET['id']) ? (int) $_GET['id'] : 0;
