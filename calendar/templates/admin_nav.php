@@ -38,7 +38,7 @@ $navItems = [
         <a href="<?= SITE_URL ?>" class="admin-nav__view-site">&#8617; View Calendar</a>
         <?php if (defined('CMS_URL')): ?>
             <a href="<?= CMS_URL ?>/admin/" class="admin-nav__view-site">&#8617; CMS Admin</a>
-            <a href="<?= CMS_URL ?>/logout.php" class="admin-nav__logout">Log out</a>
+            <a href="<?= CMS_URL ?>/logout.php?csrf=<?= urlencode(csrfToken()) ?>" class="admin-nav__logout">Log out</a>
         <?php else: ?>
             <a href="<?= SITE_URL ?>/logout.php" class="admin-nav__logout">Log out</a>
         <?php endif; ?>

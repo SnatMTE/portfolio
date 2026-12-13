@@ -13,7 +13,9 @@ require_once __DIR__ . '/functions.php';
 
 if (defined('CMS_ROOT')) {
     $cmsLogout = defined('CMS_URL') ? CMS_URL . '/logout.php' : '../logout.php';
-    redirect($cmsLogout);
+    $csrf = $_GET['csrf'] ?? '';
+    header('Location: ' . $cmsLogout . '?csrf=' . urlencode($csrf));
+    exit;
 }
 
 // Destroy session data

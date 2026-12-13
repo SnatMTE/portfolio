@@ -77,7 +77,7 @@ $currentUser   = currentUser();
                     <?php if (isAdmin()): ?>
                         <a href="<?= SITE_URL ?>/admin/" class="btn btn--outline btn--sm">Admin</a>
                     <?php endif; ?>
-                    <a href="<?= SITE_URL ?>/logout.php" class="btn btn--sm btn--ghost">Log out</a>
+                    <a href="<?= SITE_URL ?>/logout.php?csrf=<?= urlencode(csrfToken()) ?>" class="btn btn--sm btn--ghost">Log out</a>
                 </div>
             <?php else: ?>
                 <a href="<?= SITE_URL ?>/login.php" class="btn btn--outline btn--sm">Log in</a>

@@ -16,8 +16,12 @@ $navItems = [
     'categories' => ['label' => 'Categories',  'href' => SITE_URL . '/admin/categories.php'],
     'threads'    => ['label' => 'Threads',      'href' => SITE_URL . '/admin/threads.php'],
     'posts'      => ['label' => 'Posts',        'href' => SITE_URL . '/admin/posts.php'],
-    'users'      => ['label' => 'Users',        'href' => SITE_URL . '/admin/users.php'],
 ];
+
+// In CMS mode accounts live in the CMS admin, so the local users page is not shown
+if (!defined('CMS_ROOT')) {
+    $navItems['users'] = ['label' => 'Users', 'href' => SITE_URL . '/admin/users.php'];
+}
 ?>
 <nav class="admin-nav" aria-label="Admin navigation">
     <div class="admin-nav__brand">
@@ -34,6 +38,9 @@ $navItems = [
 
     <div class="admin-nav__footer">
         <a href="<?= SITE_URL ?>/" class="admin-nav__view-site">View forum</a>
-        <a href="<?= SITE_URL ?>/logout.php" class="admin-nav__logout">Log out</a>
+        <?php if (defined('CMS_ROOT')): ?>
+            <a href="<?= CMS_URL ?>/admin/" class="admin-nav__view-site">&#8617; CMS Admin</a>
+        <?php endif; ?>
+        <a href="<?= SITE_URL ?>/logout.php?csrf=<?= urlencode(csrfToken()) ?>" class="admin-nav__logout">Log out</a>
     </div>
 </nav>

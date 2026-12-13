@@ -10,6 +10,14 @@
 
 require_once __DIR__ . '/config.php';
 
+// In CMS mode, hand off to the shared CMS logout (it validates the CSRF token)
+if (defined('CMS_ROOT')) {
+    $cmsLogout = defined('CMS_URL') ? CMS_URL . '/logout.php' : '../logout.php';
+    $csrf = $_GET['csrf'] ?? '';
+    header('Location: ' . $cmsLogout . '?csrf=' . urlencode($csrf));
+    exit;
+}
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -29,13 +37,6 @@ if (ini_get('session.use_cookies')) {
     );
 }
 session_destroy();
-
-// In CMS mode, hand off to CMS logout
-if (defined('CMS_ROOT')) {
-    $cmsLogout = defined('CMS_URL') ? CMS_URL . '/logout.php' : '../logout.php';
-    header('Location: ' . $cmsLogout);
-    exit;
-}
 
 header('Location: ' . SITE_URL . '/login.php');
 exit;
