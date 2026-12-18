@@ -21,6 +21,12 @@
 
 require_once __DIR__ . '/functions.php';
 
+// Setup is only relevant in standalone mode; CMS handles its own users
+if (defined('CMS_ROOT')) {
+    http_response_code(403);
+    die('<p style="font-family:sans-serif;padding:2rem;">Setup not required in CMS mode. Use the CMS user management instead.</p>');
+}
+
 // Prevent re-running setup if an admin already exists.
 $adminCount = (int) getDB()->query("SELECT COUNT(*) FROM users")->fetchColumn();
 
