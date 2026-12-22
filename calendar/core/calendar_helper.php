@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * core/calendar_helper.php
  *

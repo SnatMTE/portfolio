@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * payments/paypal.php
  *

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * core/ics_generator.php
  *
