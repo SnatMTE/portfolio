@@ -64,8 +64,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 cmsFlashMessage('Welcome back, ' . $user['username'] . '!', 'success');
 
                 // Redirect to intended destination or admin dashboard
+                // Leading // is rejected — browsers treat it as a protocol-relative external URL
                 $next = filter_var($_GET['next'] ?? '', FILTER_SANITIZE_URL);
-                if ($next && str_starts_with($next, '/')) {
+                if ($next && str_starts_with($next, '/') && !str_starts_with($next, '//')) {
                     redirect($next);
                 }
                 redirect(SITE_URL . '/admin/');
